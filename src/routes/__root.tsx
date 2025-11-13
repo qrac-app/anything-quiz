@@ -1,8 +1,8 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { ClerkProvider } from '@clerk/clerk-react'
 
+import { ConvexClerkProvider } from '../providers/ConvexClerkProvider'
 import Header from '../components/Header'
 
 import appCss from '../styles.css?url'
@@ -33,10 +33,8 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-
   return (
-    <ClerkProvider publishableKey={publishableKey}>
+    <ConvexClerkProvider>
       <html lang="en">
         <head>
           <HeadContent />
@@ -58,6 +56,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <Scripts />
         </body>
       </html>
-    </ClerkProvider>
+    </ConvexClerkProvider>
   )
 }
