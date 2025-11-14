@@ -1,7 +1,6 @@
 import { v } from 'convex/values'
 import { mutation } from './_generated/server'
 
-// Save a completed quiz attempt
 export const saveQuizAttempt = mutation({
   args: {
     clerkId: v.string(),
@@ -20,7 +19,6 @@ export const saveQuizAttempt = mutation({
     ),
   },
   handler: async (ctx, args) => {
-    // Get user
     const user = await ctx.db
       .query('users')
       .withIndex('by_clerk_id', (q) => q.eq('clerkId', args.clerkId))
@@ -30,7 +28,6 @@ export const saveQuizAttempt = mutation({
       throw new Error('User not found')
     }
 
-    // Save quiz attempt
     await ctx.db.insert('quizAttempts', {
       userId: user._id,
       quizTitle: args.quizTitle,
@@ -41,7 +38,6 @@ export const saveQuizAttempt = mutation({
       completedAt: Date.now(),
     })
 
-    // Save wrong questions as unanswered
     for (const wrongQuestion of args.wrongQuestions) {
       await ctx.db.insert('unansweredQuestions', {
         userId: user._id,
@@ -55,7 +51,6 @@ export const saveQuizAttempt = mutation({
       })
     }
 
-    // Update user's quiz count
     await ctx.db.patch(user._id, {
       quizzesCompleted: user.quizzesCompleted + 1,
     })

@@ -1,7 +1,6 @@
 import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
 
-// Get all unanswered questions for a user
 export const getUnansweredQuestions = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
@@ -21,7 +20,6 @@ export const getUnansweredQuestions = query({
   },
 })
 
-// Get unreviewed questions for a user (for review quiz)
 export const getUnreviewedQuestions = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
@@ -43,7 +41,6 @@ export const getUnreviewedQuestions = query({
   },
 })
 
-// Mark questions as reviewed
 export const markQuestionsAsReviewed = mutation({
   args: {
     questionIds: v.array(v.id('unansweredQuestions')),
@@ -61,7 +58,6 @@ export const markQuestionsAsReviewed = mutation({
   },
 })
 
-// Delete an unanswered question (if user mastered it)
 export const deleteUnansweredQuestion = mutation({
   args: {
     questionId: v.id('unansweredQuestions'),

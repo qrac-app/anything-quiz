@@ -1,6 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
 
-// Types
 export type Question = {
   question: string
   options: Array<string>
@@ -13,14 +12,12 @@ export type Quiz = {
   generatedBy?: 'ai' | 'fallback'
 }
 
-// Server function to fetch webpage and generate quiz
 export const generateQuizFromUrl = createServerFn({ method: 'POST' })
   .inputValidator((data: { url: string }) => data)
   .handler(async ({ data }) => {
     const { url } = data
 
     try {
-      // Fetch the webpage
       const response = await fetch(url)
       if (!response.ok) {
         throw new Error('Failed to fetch webpage')
@@ -28,16 +25,14 @@ export const generateQuizFromUrl = createServerFn({ method: 'POST' })
 
       const html = await response.text()
 
-      // Extract text content from HTML (simple approach)
       const textContent = html
         .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
         .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
-        .slice(0, 8000) // Limit content length for AI
+        .slice(0, 20000)
 
-      // Generate quiz questions using AI
       const quiz = await generateQuiz(textContent, url)
 
       return quiz
@@ -49,7 +44,6 @@ export const generateQuizFromUrl = createServerFn({ method: 'POST' })
     }
   })
 
-// Generate quiz using AI (Groq)
 async function generateQuiz(text: string, url: string): Promise<Quiz> {
   const groqApiKey = process.env.GROQ_API_KEY
 
@@ -123,7 +117,6 @@ RETURN ONLY VALID JSON (no markdown, no explanation):
     const aiData = await aiResponse.json()
     const aiContent = aiData.choices[0].message.content
 
-    // Parse AI response
     const jsonMatch = aiContent.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
       throw new Error('Could not parse AI response')

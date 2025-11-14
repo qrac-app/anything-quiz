@@ -13,20 +13,18 @@ export default defineSchema({
     .index('by_clerk_id', ['clerkId'])
     .index('by_quizzes_completed', ['quizzesCompleted']),
 
-  // Quiz attempts - history of completed quizzes
   quizAttempts: defineTable({
     userId: v.id('users'),
     quizTitle: v.string(),
     sourceUrl: v.string(),
     totalQuestions: v.number(),
     correctAnswers: v.number(),
-    score: v.number(), // percentage
+    score: v.number(),
     completedAt: v.number(),
   })
     .index('by_user', ['userId'])
     .index('by_user_and_date', ['userId', 'completedAt']),
 
-  // Unanswered questions - questions user got wrong
   unansweredQuestions: defineTable({
     userId: v.id('users'),
     question: v.string(),
@@ -36,7 +34,7 @@ export default defineSchema({
     sourceUrl: v.string(),
     quizTitle: v.string(),
     addedAt: v.number(),
-    reviewedAt: v.optional(v.number()), // Track if they've reviewed it
+    reviewedAt: v.optional(v.number()),
   })
     .index('by_user', ['userId'])
     .index('by_user_unreviewed', ['userId', 'reviewedAt']),
