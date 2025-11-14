@@ -93,7 +93,7 @@ function TakeQuiz() {
         }))
 
       try {
-        const result = await saveQuizAttempt({
+        await saveQuizAttempt({
           clerkId: user.id,
           quizTitle: quiz.title,
           sourceUrl: sourceUrl || '',
@@ -104,6 +104,11 @@ function TakeQuiz() {
         })
       } catch (err) {
         console.error('❌ Failed to save quiz attempt:', err)
+        if (import.meta.env.DEV) {
+          alert(
+            'Failed to save quiz results. Please check if Convex is running.',
+          )
+        }
       }
     }
   }

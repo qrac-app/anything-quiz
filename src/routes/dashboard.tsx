@@ -30,21 +30,27 @@ function Dashboard() {
   // Create/sync user when they sign in
   useEffect(() => {
     if (isSignedIn) {
-      console.log('🔄 Syncing user to Convex...', { clerkId: user.id })
+      if (import.meta.env.DEV) {
+        console.log('🔄 Syncing user to Convex...', { clerkId: user.id })
+      }
       getOrCreateUser({
         clerkId: user.id,
         email: user.primaryEmailAddress?.emailAddress,
         name: user.fullName || undefined,
       })
         .then((userId) => {
-          console.log('✅ User synced successfully:', userId)
+          if (import.meta.env.DEV) {
+            console.log('✅ User synced successfully:', userId)
+          }
           setUserSynced(true)
         })
         .catch((err) => {
           console.error('❌ Failed to sync user:', err)
-          alert(
-            'Failed to connect to database. Please check if Convex is running.',
-          )
+          if (import.meta.env.DEV) {
+            alert(
+              'Failed to connect to database. Please check if Convex is running.',
+            )
+          }
         })
     }
   }, [isSignedIn, user, getOrCreateUser])
@@ -58,19 +64,6 @@ function Dashboard() {
     api.questions.getUnreviewedQuestions,
     isSignedIn && userSynced ? { clerkId: user.id } : 'skip',
   )
-
-  // Debug logging
-  useEffect(() => {
-    if (stats) {
-      console.log('📊 Stats loaded:', stats)
-    }
-  }, [stats])
-
-  useEffect(() => {
-    if (unreviewedQuestions) {
-      console.log('📝 Unreviewed questions loaded:', unreviewedQuestions.length)
-    }
-  }, [unreviewedQuestions])
 
   if (!isLoaded) {
     return (

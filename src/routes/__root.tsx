@@ -18,7 +18,12 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'Quiz Generator - Learn from Any Web Page',
+      },
+      {
+        name: 'description',
+        content:
+          'Transform any web page into an interactive quiz. Test your knowledge and track your progress.',
       },
     ],
     links: [

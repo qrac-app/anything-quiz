@@ -24,8 +24,30 @@ export default function Header() {
           </h1>
         </Link>
 
-        {/* Navigation - Only show when signed in */}
-        <SignedIn></SignedIn>
+        <SignedIn>
+          <nav className="flex items-center gap-4">
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-cyan-400 transition-colors rounded-lg hover:bg-gray-700/50"
+              activeProps={{
+                className: 'text-cyan-400 bg-gray-700/50',
+              }}
+            >
+              <BarChart3 className="w-5 h-5" />
+              <span className="font-medium">Dashboard</span>
+            </Link>
+            <Link
+              to="/"
+              className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-cyan-400 transition-colors rounded-lg hover:bg-gray-700/50"
+              activeProps={{
+                className: 'text-cyan-400 bg-gray-700/50',
+              }}
+            >
+              <Home className="w-5 h-5" />
+              <span className="font-medium">Home</span>
+            </Link>
+          </nav>
+        </SignedIn>
       </div>
 
       <div className="flex items-center gap-3">
