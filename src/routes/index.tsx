@@ -8,8 +8,8 @@ import { api } from '../../convex/_generated/api'
 import type { Quiz } from '@/api/quiz'
 import { generateQuizFromUrl } from '@/api/quiz'
 import HeroSection from '@/components/HeroSection'
-import QuizDisplay from '@/components/QuizDisplay'
-import QuizResults from '@/components/QuizResults'
+import QuizDisplay from '@/components/quiz/QuizDisplay'
+import QuizResults from '@/components/quiz/QuizResults'
 import SignInPromptModal from '@/components/SignInPromptModal'
 import TrialLimitMessage from '@/components/TrialLimitMessage'
 import UrlInput from '@/components/UrlInput'
@@ -109,7 +109,7 @@ function App() {
     setShowResults(true)
 
     // Save quiz results to Convex
-    if (isSignedIn && user && quiz) {
+    if (isSignedIn && quiz) {
       const score = calculateScore()
       const wrongQuestions = quiz.questions
         .map((q, index) => ({
@@ -120,6 +120,12 @@ function App() {
           isWrong: userAnswers[index] !== q.correctAnswer,
         }))
         .filter((q) => q.isWrong)
+        .map(({ question, options, correctAnswer, userAnswer }) => ({
+          question,
+          options,
+          correctAnswer,
+          userAnswer,
+        }))
 
       try {
         await saveQuizAttempt({

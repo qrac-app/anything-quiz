@@ -5,8 +5,8 @@ import { Brain, Loader2 } from 'lucide-react'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import type { Quiz } from '@/api/quiz'
-import QuizDisplay from '@/components/QuizDisplay'
-import QuizResults from '@/components/QuizResults'
+import QuizDisplay from '@/components/quiz/QuizDisplay'
+import QuizResults from '@/components/quiz/QuizResults'
 
 export const Route = createFileRoute('/review-quiz')({
   component: ReviewQuiz,
