@@ -6,7 +6,7 @@ import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
 import netlify from '@netlify/vite-plugin-tanstack-start'
 
-const config = defineConfig({
+export default defineConfig({
   plugins: [
     devtools(),
     netlify(),
@@ -19,5 +19,3 @@ const config = defineConfig({
     viteReact(),
   ],
 })
-
-export default config
