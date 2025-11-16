@@ -24,10 +24,8 @@ function Dashboard() {
   const [error, setError] = useState<string | null>(null)
   const [userSynced, setUserSynced] = useState(false)
 
-  // Convex mutations
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
 
-  // Create/sync user when they sign in
   useEffect(() => {
     if (isSignedIn) {
       if (import.meta.env.DEV) {
@@ -55,7 +53,6 @@ function Dashboard() {
     }
   }, [isSignedIn, user, getOrCreateUser])
 
-  // Only fetch data after user is synced
   const stats = useQuery(
     api.users.getUserStats,
     isSignedIn && userSynced ? { clerkId: user.id } : 'skip',
