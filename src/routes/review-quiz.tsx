@@ -77,7 +77,6 @@ function ReviewQuiz() {
     )
   }
 
-  // Convert unreviewed questions to Quiz format
   const quiz: Quiz = {
     title: 'Review Quiz - Your Missed Questions',
     questions: unreviewedQuestions.map((q: any) => ({
@@ -88,7 +87,6 @@ function ReviewQuiz() {
     generatedBy: 'ai',
   }
 
-  // Initialize answers array if needed
   if (userAnswers.length === 0 && !showResults) {
     setUserAnswers(new Array(quiz.questions.length).fill(null))
   }
@@ -102,7 +100,6 @@ function ReviewQuiz() {
   const handleSubmit = async () => {
     setShowResults(true)
 
-    // Mark these questions as reviewed
     if (unreviewedQuestions.length > 0) {
       try {
         await markReviewed({
@@ -132,12 +129,11 @@ function ReviewQuiz() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-green-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse delay-700"></div>
       </div>
 
       <div className="max-w-4xl mx-auto px-6 py-12 relative z-10">
-        {/* Header */}
         {!showResults && (
           <div className="mb-8 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full text-purple-400 text-sm font-medium mb-4">
@@ -146,7 +142,7 @@ function ReviewQuiz() {
             </div>
             <h1 className="text-4xl font-black text-white mb-4">
               Review Your{' '}
-              <span className="text-purple-400">Missed Questions</span>
+              <span className="text-green-400">Missed Questions</span>
             </h1>
             <p className="text-xl text-gray-300">
               {unreviewedQuestions.length} questions waiting for you
@@ -154,7 +150,6 @@ function ReviewQuiz() {
           </div>
         )}
 
-        {/* Quiz */}
         {!showResults && (
           <QuizDisplay
             quiz={quiz}
