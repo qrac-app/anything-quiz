@@ -7,8 +7,9 @@ import {
 import { useEffect, useState } from 'react'
 import { useUser } from '@clerk/clerk-react'
 import { Loader2 } from 'lucide-react'
-import { useMutation } from 'convex/react'
+import { useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
 
 import type { Quiz } from '@/api/quiz'
 import QuizDisplay from '@/components/quiz/QuizDisplay'
@@ -22,41 +23,38 @@ function TakeQuiz() {
   const { isSignedIn, isLoaded, user } = useUser()
   const navigate = useNavigate()
   const searchParams = useSearch({ from: '__root__' })
-  const quizParam = (searchParams as any).quiz as string | undefined
-  const sourceUrl = (searchParams as any).sourceUrl as string | undefined
+  const quizId = (searchParams as any).quizId as Id<'quizzes'> | undefined
 
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [userAnswers, setUserAnswers] = useState<Array<number | null>>([])
   const [showResults, setShowResults] = useState(false)
 
-  // Convex mutations
+  const quizDoc = useQuery(
+    api.quizzes.getQuizById,
+    quizId ? { quizId } : 'skip',
+  )
+
   const saveQuizAttempt = useMutation(api.quizzes.saveQuizAttempt)
 
-  // Load quiz from URL params
   useEffect(() => {
-    if (quizParam) {
-      try {
-        const parsedQuiz = JSON.parse(decodeURIComponent(quizParam))
-        setQuiz(parsedQuiz)
-        setUserAnswers(new Array(parsedQuiz.questions.length).fill(null))
-      } catch (err) {
-        console.error('Failed to parse quiz:', err)
-        navigate({ to: '/dashboard' })
-      }
-    } else {
+    if (!quizId) {
       navigate({ to: '/dashboard' })
     }
-  }, [quizParam, navigate])
+  }, [quizId, navigate])
 
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" />
-      </div>
-    )
-  }
+  useEffect(() => {
+    if (quizDoc) {
+      const mappedQuiz: Quiz = {
+        title: quizDoc.title,
+        questions: quizDoc.questions,
+        generatedBy: 'ai',
+      }
+      setQuiz(mappedQuiz)
+      setUserAnswers(new Array(mappedQuiz.questions.length).fill(null))
+    }
+  }, [quizDoc])
 
-  if (!quiz) {
+  if (!isLoaded || !quiz) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
         <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" />
@@ -73,7 +71,6 @@ function TakeQuiz() {
   const handleSubmit = async () => {
     setShowResults(true)
 
-    // Save quiz results to Convex (only if signed in)
     if (isSignedIn) {
       const score = calculateScore()
       const wrongQuestions = quiz.questions
@@ -96,7 +93,7 @@ function TakeQuiz() {
         await saveQuizAttempt({
           clerkId: user.id,
           quizTitle: quiz.title,
-          sourceUrl: sourceUrl || '',
+          sourceUrl: quizDoc?.sourceUrl || '',
           totalQuestions: quiz.questions.length,
           correctAnswers: score,
           score: (score / quiz.questions.length) * 100,
@@ -126,7 +123,6 @@ function TakeQuiz() {
     navigate({ to: '/dashboard' })
   }
 
-  // If showing results, render that view
   if (showResults) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
@@ -148,7 +144,6 @@ function TakeQuiz() {
     )
   }
 
-  // Showing quiz
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
       <div className="max-w-4xl mx-auto px-6 py-12">

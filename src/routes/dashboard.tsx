@@ -26,6 +26,7 @@ function Dashboard() {
   const [numQuestions, setNumQuestions] = useState(10)
 
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
+  const createQuiz = useMutation(api.quizzes.createQuiz)
 
   useEffect(() => {
     if (isSignedIn) {
@@ -106,11 +107,16 @@ function Dashboard() {
         data: { url, numQuestions },
       })
 
+      const { quizId } = await createQuiz({
+        title: generatedQuiz.title,
+        sourceUrl: url,
+        questions: generatedQuiz.questions,
+      })
+
       navigate({
         to: '/take-quiz',
         search: {
-          quiz: encodeURIComponent(JSON.stringify(generatedQuiz)),
-          sourceUrl: url,
+          quizId,
         },
       })
     } catch (err) {

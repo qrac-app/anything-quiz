@@ -38,7 +38,6 @@ export default function QuizResults({
         </p>
       </div>
 
-      {/* Detailed Results */}
       <div className="space-y-6 mb-8">
         {quiz.questions.map((question, index) => {
           const userAnswer = userAnswers[index]
@@ -93,7 +92,7 @@ export default function QuizResults({
           onClick={onTryAgain}
           className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold text-lg rounded-lg transition-all shadow-lg shadow-cyan-500/50"
         >
-          Try Another Quiz
+          Go back to dashboard
         </button>
       </div>
     </div>

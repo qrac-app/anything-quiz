@@ -13,7 +13,6 @@ export default function StatsGrid({
 }: StatsGridProps) {
   return (
     <div className="grid md:grid-cols-3 gap-6 mb-12">
-      {/* Total Quizzes */}
       <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-12 h-12 bg-cyan-500/20 rounded-lg flex items-center justify-center">
@@ -26,7 +25,6 @@ export default function StatsGrid({
         </div>
       </div>
 
-      {/* Average Score */}
       <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -39,11 +37,10 @@ export default function StatsGrid({
         </div>
       </div>
 
-      {/* Questions to Review */}
       <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
-            <Brain className="w-6 h-6 text-purple-400" />
+            <Brain className="w-6 h-6 text-green-400" />
           </div>
           <div>
             <p className="text-gray-400 text-sm">To Review</p>

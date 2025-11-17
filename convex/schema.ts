@@ -38,4 +38,17 @@ export default defineSchema({
   })
     .index('by_user', ['userId'])
     .index('by_user_unreviewed', ['userId', 'reviewedAt']),
+
+  quizzes: defineTable({
+    title: v.string(),
+    sourceUrl: v.string(),
+    questions: v.array(
+      v.object({
+        question: v.string(),
+        options: v.array(v.string()),
+        correctAnswer: v.number(),
+      }),
+    ),
+    createdAt: v.number(),
+  }),
 })

@@ -1,5 +1,37 @@
 import { v } from 'convex/values'
-import { mutation } from './_generated/server'
+import { mutation, query } from './_generated/server'
+
+export const createQuiz = mutation({
+  args: {
+    title: v.string(),
+    sourceUrl: v.string(),
+    questions: v.array(
+      v.object({
+        question: v.string(),
+        options: v.array(v.string()),
+        correctAnswer: v.number(),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const quizId = await ctx.db.insert('quizzes', {
+      title: args.title,
+      sourceUrl: args.sourceUrl,
+      questions: args.questions,
+      createdAt: Date.now(),
+    })
+
+    return { quizId }
+  },
+})
+
+export const getQuizById = query({
+  args: { quizId: v.id('quizzes') },
+  handler: async (ctx, args) => {
+    const quiz = await ctx.db.get(args.quizId)
+    return quiz
+  },
+})
 
 export const saveQuizAttempt = mutation({
   args: {
