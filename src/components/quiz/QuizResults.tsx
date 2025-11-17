@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import type { Quiz } from '@/api/quiz'
 
@@ -89,12 +90,11 @@ export default function QuizResults({
       </div>
 
       <div className="text-center">
-        <button
-          onClick={onTryAgain}
-          className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold text-lg rounded-lg transition-all shadow-lg shadow-cyan-500/50"
-        >
-          Try Another Quiz
-        </button>
+        <Link to={'/'}>
+          <button className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold text-lg rounded-lg transition-all shadow-lg shadow-cyan-500/50">
+            Return to Dashboard
+          </button>
+        </Link>
       </div>
     </div>
   )

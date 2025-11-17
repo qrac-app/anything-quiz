@@ -13,9 +13,9 @@ export type Quiz = {
 }
 
 export const generateQuizFromUrl = createServerFn({ method: 'POST' })
-  .inputValidator((data: { url: string }) => data)
+  .inputValidator((data: { url: string; numberOfQuestions: number }) => data)
   .handler(async ({ data }) => {
-    const { url } = data
+    const { url, numberOfQuestions } = data
 
     try {
       const response = await fetch(url)
@@ -33,7 +33,7 @@ export const generateQuizFromUrl = createServerFn({ method: 'POST' })
         .trim()
         .slice(0, 20000)
 
-      const quiz = await generateQuiz(textContent, url)
+      const quiz = await generateQuiz(textContent, url, numberOfQuestions)
 
       return quiz
     } catch (error) {
@@ -44,7 +44,11 @@ export const generateQuizFromUrl = createServerFn({ method: 'POST' })
     }
   })
 
-async function generateQuiz(text: string, url: string): Promise<Quiz> {
+async function generateQuiz(
+  text: string,
+  url: string,
+  numberOfQuestions: number,
+): Promise<Quiz> {
   const groqApiKey = process.env.GROQ_API_KEY
 
   if (!groqApiKey) {
@@ -53,7 +57,7 @@ async function generateQuiz(text: string, url: string): Promise<Quiz> {
     )
   }
 
-  const prompt = `You are a professional quiz creator. Read this text and create 5 high-quality multiple-choice questions that test real comprehension.
+  const prompt = `You are a professional quiz creator. Read this text and create ${numberOfQuestions} high-quality multiple-choice questions that test real comprehension.
 
 TEXT:
 ${text}
@@ -126,7 +130,7 @@ RETURN ONLY VALID JSON (no markdown, no explanation):
 
     return {
       title: `Quiz from ${new URL(url).hostname}`,
-      questions: parsed.questions.slice(0, 5),
+      questions: parsed.questions.slice(0, numberOfQuestions),
       generatedBy: 'ai',
     }
   } catch (error) {

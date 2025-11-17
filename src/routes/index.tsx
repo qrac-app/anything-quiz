@@ -20,7 +20,6 @@ export const Route = createFileRoute('/')({
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
       <div className="text-center">
         <Loader2 className="w-12 h-12 text-cyan-400 animate-spin mx-auto mb-4" />
-        <p className="text-gray-400">Loading...</p>
       </div>
     </div>
   ),
@@ -37,18 +36,15 @@ function App() {
   const [showResults, setShowResults] = useState(false)
   const [showSignInPrompt, setShowSignInPrompt] = useState(false)
 
-  // Check trial status (client-side only)
   const [hasUsedTrial, setHasUsedTrial] = useState(false)
   const canGenerateQuiz = isSignedIn || !hasUsedTrial
 
-  // Redirect signed-in users to dashboard
   useEffect(() => {
     if (isLoaded && isSignedIn) {
       navigate({ to: '/dashboard' as any })
     }
   }, [isLoaded, isSignedIn, navigate])
 
-  // Check localStorage on mount (client-side only)
   useEffect(() => {
     if (typeof window !== 'undefined' && !isSignedIn) {
       const trialUsed = localStorage.getItem('quizTrialUsed') === 'true'
@@ -56,11 +52,9 @@ function App() {
     }
   }, [isSignedIn])
 
-  // Convex mutations
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
   const saveQuizAttempt = useMutation(api.quizzes.saveQuizAttempt)
 
-  // Create/sync user when they sign in
   useEffect(() => {
     if (isSignedIn) {
       getOrCreateUser({
@@ -108,7 +102,6 @@ function App() {
   const handleSubmit = async () => {
     setShowResults(true)
 
-    // Save quiz results to Convex
     if (isSignedIn && quiz) {
       const score = calculateScore()
       const wrongQuestions = quiz.questions
@@ -142,13 +135,12 @@ function App() {
       }
     }
 
-    // Mark trial as used and show sign-in prompt for non-authenticated users
     if (!isSignedIn && typeof window !== 'undefined') {
       localStorage.setItem('quizTrialUsed', 'true')
       setHasUsedTrial(true)
       setTimeout(() => {
         setShowSignInPrompt(true)
-      }, 2000) // Show prompt 2 seconds after results
+      }, 2000)
     }
   }
 

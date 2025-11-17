@@ -20,6 +20,7 @@ function Dashboard() {
   const { isSignedIn, isLoaded, user } = useUser()
   const navigate = useNavigate()
   const [url, setUrl] = useState('')
+  const [numberOfQuestions, setNumberOfQuestions] = useState(5)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [userSynced, setUserSynced] = useState(false)
@@ -101,7 +102,9 @@ function Dashboard() {
     setError(null)
 
     try {
-      const generatedQuiz = await generateQuizFromUrl({ data: { url } })
+      const generatedQuiz = await generateQuizFromUrl({
+        data: { url, numberOfQuestions },
+      })
 
       navigate({
         to: '/take-quiz',
@@ -124,9 +127,11 @@ function Dashboard() {
 
         <QuizGeneratorForm
           url={url}
+          numberOfQuestions={numberOfQuestions}
           loading={loading}
           error={error}
           onUrlChange={setUrl}
+          onNumberOfQuestionsChange={setNumberOfQuestions}
           onGenerate={handleGenerateQuiz}
         />
 

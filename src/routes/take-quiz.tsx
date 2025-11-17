@@ -29,10 +29,8 @@ function TakeQuiz() {
   const [userAnswers, setUserAnswers] = useState<Array<number | null>>([])
   const [showResults, setShowResults] = useState(false)
 
-  // Convex mutations
   const saveQuizAttempt = useMutation(api.quizzes.saveQuizAttempt)
 
-  // Load quiz from URL params
   useEffect(() => {
     if (quizParam) {
       try {
