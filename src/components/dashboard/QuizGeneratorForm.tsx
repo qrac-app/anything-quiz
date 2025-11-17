@@ -19,15 +19,6 @@ export default function QuizGeneratorForm({
   onNumQuestionsChange,
   onGenerate,
 }: QuizGeneratorFormProps) {
-  const handleQuestionsChange = (value: string) => {
-    const parsed = Number(value)
-    if (Number.isNaN(parsed)) {
-      return
-    }
-    const clamped = Math.min(25, Math.max(5, parsed))
-    onNumQuestionsChange(clamped)
-  }
-
   return (
     <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-8 mb-12">
       <h3 className="text-2xl font-bold text-white mb-4">Generate New Quiz</h3>
@@ -43,19 +34,46 @@ export default function QuizGeneratorForm({
             disabled={loading}
           />
         </div>
-        <div className="md:w-40 w-full">
-          <label className="block text-xs font-medium text-gray-300 mb-1">
-            Number of questions
-          </label>
-          <input
-            type="number"
-            min={5}
-            max={25}
-            value={numQuestions}
-            onChange={(e) => handleQuestionsChange(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
+        <div className="flex items-center gap-2 md:w-auto w-full">
+          <span className="text-xs font-medium text-gray-300">
+            Number of questions:
+          </span>
+          <button
+            type="button"
+            onClick={() => onNumQuestionsChange(5)}
             disabled={loading}
-          />
+            className={`px-3 py-2 rounded-md text-xs font-semibold border transition-all ${
+              numQuestions === 5
+                ? 'bg-cyan-500 border-cyan-400 text-white'
+                : 'bg-slate-900 border-slate-600 text-gray-300 hover:bg-slate-800'
+            }`}
+          >
+            5
+          </button>
+          <button
+            type="button"
+            onClick={() => onNumQuestionsChange(10)}
+            disabled={loading}
+            className={`px-3 py-2 rounded-md text-xs font-semibold border transition-all ${
+              numQuestions === 10
+                ? 'bg-cyan-500 border-cyan-400 text-white'
+                : 'bg-slate-900 border-slate-600 text-gray-300 hover:bg-slate-800'
+            }`}
+          >
+            10
+          </button>
+          <button
+            type="button"
+            onClick={() => onNumQuestionsChange(25)}
+            disabled={loading}
+            className={`px-3 py-2 rounded-md text-xs font-semibold border transition-all ${
+              numQuestions === 25
+                ? 'bg-cyan-500 border-cyan-400 text-white'
+                : 'bg-slate-900 border-slate-600 text-gray-300 hover:bg-slate-800'
+            }`}
+          >
+            25
+          </button>
         </div>
         <button
           onClick={onGenerate}
@@ -65,7 +83,6 @@ export default function QuizGeneratorForm({
           {loading ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              Generating...
             </>
           ) : (
             'Generate Quiz'
