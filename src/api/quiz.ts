@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn } from "@tanstack/react-start"
 
 export type Question = {
   question: string
@@ -9,51 +9,60 @@ export type Question = {
 export type Quiz = {
   title: string
   questions: Array<Question>
-  generatedBy?: 'ai' | 'fallback'
+  generatedBy?: "ai" | "fallback"
 }
 
-export const generateQuizFromUrl = createServerFn({ method: 'POST' })
-  .inputValidator((data: { url: string }) => data)
+export const generateQuizFromUrl = createServerFn({ method: "POST" })
+  .inputValidator((data: { url: string; numQuestions?: number }) => data)
   .handler(async ({ data }) => {
-    const { url } = data
+    const { url, numQuestions } = data
+
+    const safeNumQuestions = Math.min(
+      25,
+      Math.max(5, numQuestions ?? 10),
+    )
 
     try {
       const response = await fetch(url)
       if (!response.ok) {
-        throw new Error('Failed to fetch webpage')
+        throw new Error("Failed to fetch webpage")
       }
 
       const html = await response.text()
 
       const textContent = html
-        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ')
+        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
         .trim()
         .slice(0, 20000)
 
-      const quiz = await generateQuiz(textContent, url)
+      const quiz = await generateQuiz(textContent, url, safeNumQuestions)
 
       return quiz
     } catch (error) {
       throw new Error(
-        'Failed to generate quiz: ' +
-          (error instanceof Error ? error.message : 'Unknown error'),
+        "Failed to generate quiz: " +
+          (error instanceof Error ? error.message : "Unknown error"),
       )
     }
   })
 
-async function generateQuiz(text: string, url: string): Promise<Quiz> {
+async function generateQuiz(
+  text: string,
+  url: string,
+  numQuestions: number,
+): Promise<Quiz> {
   const groqApiKey = process.env.GROQ_API_KEY
 
   if (!groqApiKey) {
     throw new Error(
-      'GROQ_API_KEY is not configured. Please add it to your .env file.',
+      "GROQ_API_KEY is not configured. Please add it to your .env file.",
     )
   }
 
-  const prompt = `You are a professional quiz creator. Read this text and create 5 high-quality multiple-choice questions that test real comprehension.
+  const prompt = `You are a professional quiz creator. Read this text and create ${numQuestions} high-quality multiple-choice questions that test real comprehension.
 
 TEXT:
 ${text}
@@ -87,22 +96,22 @@ RETURN ONLY VALID JSON (no markdown, no explanation):
 
   try {
     const aiResponse = await fetch(
-      'https://api.groq.com/openai/v1/chat/completions',
+      "https://api.groq.com/openai/v1/chat/completions",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${groqApiKey}`,
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: "llama-3.3-70b-versatile",
           messages: [
             {
-              role: 'system',
+              role: "system",
               content:
-                'You are an expert quiz creator who generates high-quality, clear, and educational multiple-choice questions.',
+                "You are an expert quiz creator who generates high-quality, clear, and educational multiple-choice questions.",
             },
-            { role: 'user', content: prompt },
+            { role: "user", content: prompt },
           ],
           temperature: 0.8,
           max_tokens: 3000,
@@ -119,21 +128,21 @@ RETURN ONLY VALID JSON (no markdown, no explanation):
 
     const jsonMatch = aiContent.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      throw new Error('Could not parse AI response')
+      throw new Error("Could not parse AI response")
     }
 
     const parsed = JSON.parse(jsonMatch[0])
 
     return {
       title: `Quiz from ${new URL(url).hostname}`,
-      questions: parsed.questions.slice(0, 5),
-      generatedBy: 'ai',
+      questions: parsed.questions.slice(0, numQuestions),
+      generatedBy: "ai",
     }
   } catch (error) {
-    console.error('AI generation failed', error)
+    console.error("AI generation failed", error)
     throw new Error(
-      'Failed to generate quiz with AI: ' +
-        (error instanceof Error ? error.message : 'Unknown error'),
+      "Failed to generate quiz with AI: " +
+        (error instanceof Error ? error.message : "Unknown error"),
     )
   }
 }
